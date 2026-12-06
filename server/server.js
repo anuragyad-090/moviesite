@@ -9,10 +9,9 @@ const movieRoutes = require("./routes/movies");
 const watchlistRoutes = require("./routes/watchlist");
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({ origin: "*" }));
 app.use(express.json());
 
 // Routes
@@ -25,14 +24,28 @@ app.get("/", (req, res) => {
   res.json({ message: "Movie App API is running" });
 });
 
-// Start server after DB connects
-connectDB()
-  .then(() => {
+// Connect DB then export (Vercel serverless)
+let isConnected = false;
+
+async function connectOnce() {
+  if (!isConnected) {
+    await connectDB();
+    isConnected = true;
+  }
+}
+
+// For local dev
+if (process.env.NODE_ENV !== "production") {
+  const PORT = process.env.PORT || 5000;
+  connectOnce().then(() => {
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
-  })
-  .catch((err) => {
-    console.error("Failed to connect to MongoDB:", err.message);
-    process.exit(1);
   });
+}
+
+// For Vercel serverless
+module.exports = async (req, res) => {
+  await connectOnce();
+  return app(req, res);
+};
