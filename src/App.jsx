@@ -6,13 +6,13 @@ const BACKDROP_URL = "https://image.tmdb.org/t/p/w1280";
 
 // ─── Video embed sources ──────────────────────────────────────────────────────
 const VIDEO_SOURCES = [
-  { id: "vidsrcto",    name: "VidSrc",       movie: "https://vidsrc.to/embed/movie/{id}",                           tv: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}" },
-  { id: "vidlink",     name: "VidLink",      movie: "https://vidlink.pro/movie/{id}",                               tv: "https://vidlink.pro/tv/{id}/{season}/{episode}" },
+  { id: "vidlink",     name: "VidLink",      movie: "https://vidlink.pro/movie/{id}?autoplay=true&primaryColor=2563eb&adFree=true",          tv: "https://vidlink.pro/tv/{id}/{season}/{episode}?autoplay=true&primaryColor=2563eb&adFree=true" },
   { id: "embedsu",     name: "EmbedSU",      movie: "https://embed.su/embed/movie/{id}",                            tv: "https://embed.su/embed/tv/{id}/{season}/{episode}" },
-  { id: "multiembed",  name: "MultiEmbed",   movie: "https://multiembed.mov/?video_id={id}&tmdb=1",                 tv: "https://multiembed.mov/?video_id={id}&tmdb=1&s={season}&e={episode}" },
   { id: "vidsrccc",    name: "VidSrc.cc",    movie: "https://vidsrc.cc/v2/embed/movie/{id}?autoPlay=false",         tv: "https://vidsrc.cc/v2/embed/tv/{id}/{season}/{episode}?autoPlay=false" },
-  { id: "2embed",      name: "2Embed",       movie: "https://www.2embed.cc/embed/{id}",                             tv: "https://www.2embed.cc/embedtv/{id}&s={season}&e={episode}" },
   { id: "autoembed",   name: "AutoEmbed",    movie: "https://player.autoembed.cc/embed/movie/{id}",                 tv: "https://player.autoembed.cc/embed/tv/{id}/{season}/{episode}" },
+  { id: "vidsrcto",    name: "VidSrc",       movie: "https://vidsrc.to/embed/movie/{id}",                           tv: "https://vidsrc.to/embed/tv/{id}/{season}/{episode}" },
+  { id: "multiembed",  name: "MultiEmbed",   movie: "https://multiembed.mov/?video_id={id}&tmdb=1",                 tv: "https://multiembed.mov/?video_id={id}&tmdb=1&s={season}&e={episode}" },
+  { id: "2embed",      name: "2Embed",       movie: "https://www.2embed.cc/embed/{id}",                             tv: "https://www.2embed.cc/embedtv/{id}&s={season}&e={episode}" },
   { id: "smashystream",name: "SmashyStream", movie: "https://embed.smashystream.com/playere.php?tmdb={id}",         tv: "https://embed.smashystream.com/playere.php?tmdb={id}&season={season}&episode={episode}" },
 ];
 
@@ -26,13 +26,15 @@ function buildEmbedUrl(sourceId, mediaType, params) {
   return url;
 }
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 // ─── API helper ───────────────────────────────────────────────────────────────
 async function apiFetch(path, options = {}) {
   const token = localStorage.getItem("token");
   const headers = { "Content-Type": "application/json" };
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const data = await res.json();
 
   if (!res.ok) throw new Error(data.message || "Something went wrong");
@@ -141,7 +143,7 @@ export default function App() {
   const [cast, setCast]           = useState([]);
   const [trailer, setTrailer]     = useState("");
   const [showPlayer, setShowPlayer] = useState(false);
-  const [sourceId, setSourceId]   = useState("vidsrcto");
+  const [sourceId, setSourceId]   = useState("vidlink");
   const [season, setSeason]       = useState(1);
   const [episode, setEpisode]     = useState(1);
 

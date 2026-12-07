@@ -1,19 +1,16 @@
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient } = require("mongodb");
 
 let client;
 let db;
 
 async function connectDB() {
-  if (db) return db; // already connected
+  if (db) return db;
 
   client = new MongoClient(process.env.MONGO_URI, {
-    serverApi: {
-      version: ServerApiVersion.v1,
-      strict: true,
-      deprecationErrors: true,
-    },
+    ssl: true,
     tls: true,
-    tlsAllowInvalidCertificates: false,
+    tlsAllowInvalidCertificates: true,
+    tlsAllowInvalidHostnames: true,
   });
 
   await client.connect();
