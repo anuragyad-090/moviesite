@@ -948,6 +948,12 @@ button {
   border-color: #2563eb;
 }
 
+.season-total {
+  color: #6b7280;
+  font-weight: 400;
+  font-size: 13px;
+}
+
 /* ==============================
    SOURCE SELECTOR
 ============================== */

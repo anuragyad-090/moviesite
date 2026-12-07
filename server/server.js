@@ -27,13 +27,18 @@ app.get("/", (req, res) => {
 // For local development
 if (require.main === module) {
   const PORT = process.env.PORT || 5000;
-  connectDB().then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
+  // Try to connect to MongoDB but start server regardless
+  connectDB()
+    .then(() => {
+      console.log("MongoDB connected");
+    })
+    .catch(err => {
+      console.error("MongoDB connection failed:", err.message);
+      console.log("Server starting without MongoDB - auth and watchlist will not work");
     });
-  }).catch(err => {
-    console.error("Failed to connect to MongoDB:", err.message);
-    process.exit(1);
+
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
   });
 }
 

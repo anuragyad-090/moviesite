@@ -260,7 +260,10 @@ export default function App() {
     }
   }
 
-  async function openDetails(movie) {
+  async function openDetails(movie, forceType) {
+    // forceType lets callers override the current `type` state (e.g. watchlist)
+    const mediaType = forceType || type;
+
     setSelected(movie);
     setCast([]);
     setTrailer("");
@@ -271,9 +274,9 @@ export default function App() {
 
     try {
       const [details, credits, videos] = await Promise.all([
-        apiFetch(`/api/movies/details/${movie.id}?type=${type}`),
-        apiFetch(`/api/movies/cast/${movie.id}?type=${type}`),
-        apiFetch(`/api/movies/videos/${movie.id}?type=${type}`),
+        apiFetch(`/api/movies/details/${movie.id}?type=${mediaType}`),
+        apiFetch(`/api/movies/cast/${movie.id}?type=${mediaType}`),
+        apiFetch(`/api/movies/videos/${movie.id}?type=${mediaType}`),
       ]);
       setSelected(details);
       setCast(credits.cast?.slice(0, 10) || []);
@@ -554,9 +557,10 @@ export default function App() {
             <div className="movie-grid">
               {watchlist.map(item => (
                 <div className="movie-card" key={item._id} onClick={() => {
-                  setType(item.mediaType || "movie");
-                  openDetails({ id: item.tmdbId, poster_path: item.poster, title: item.title, name: item.title });
+                  const mt = item.mediaType || "movie";
+                  setType(mt);
                   setPage("catalogue");
+                  openDetails({ id: item.tmdbId, poster_path: item.poster, title: item.title, name: item.title }, mt);
                 }}>
                   <img
                     src={item.poster ? IMAGE_URL + item.poster : "https://placehold.co/300x450/1a1a1a/555?text=No+Poster"}
@@ -665,8 +669,28 @@ export default function App() {
                 {/* TV season/episode picker */}
                 {type === "tv" && (
                   <div className="season-picker">
-                    <label>Season <input type="number" min="1" value={season} onChange={e => setSeason(Number(e.target.value))} /></label>
-                    <label>Episode <input type="number" min="1" value={episode} onChange={e => setEpisode(Number(e.target.value))} /></label>
+                    <label>
+                      Season
+                      <input
+                        type="number"
+                        min="1"
+                        max={selected.number_of_seasons || 99}
+                        value={season}
+                        onChange={e => setSeason(Number(e.target.value))}
+                      />
+                      {selected.number_of_seasons && (
+                        <span className="season-total"> / {selected.number_of_seasons}</span>
+                      )}
+                    </label>
+                    <label>
+                      Episode
+                      <input
+                        type="number"
+                        min="1"
+                        value={episode}
+                        onChange={e => setEpisode(Number(e.target.value))}
+                      />
+                    </label>
                   </div>
                 )}
 
@@ -675,7 +699,7 @@ export default function App() {
                 {/* Buttons */}
                 <div className="details-action-buttons">
                   <button className="play-movie-btn" onClick={playMovie}>
-                    ▶ Play Movie
+                    ▶ {type === "tv" ? "Play Series" : "Play Movie"}
                   </button>
                   <button className={`watchlist-btn ${inWatchlist ? "in-watchlist" : ""}`} onClick={toggleWatchlist}>
                     {inWatchlist ? "✓ In Watchlist" : "+ Watchlist"}
